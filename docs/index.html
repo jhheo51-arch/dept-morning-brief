@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>백화점 아침 점검</title>
+<title>Morning Brief | 모닝 브리프</title>
 <style>
 :root{
   --bg:#f4f3ef; --card:#ffffff; --ink:#1e1e1e; --ink2:#4a4a4a; --muted:#767676; --line:#e4e2dc; --grid:#ecebe6;
@@ -144,7 +144,7 @@ footer a, details a{color:var(--green-d)}
 <div class="wrap">
   <header class="top">
     <div>
-      <div class="brand" id="brand">백화점 마케팅 아침 점검</div>
+      <div class="brand" id="brand">Morning Brief</div>
       <h1 id="title">아침 점검</h1>
       <details class="how"><summary>이 화면은 어떤 자료로 만드나요</summary><div id="how"></div></details>
     </div>
@@ -214,13 +214,13 @@ if(window.BRIEF&&!window.BRIEF.offline){var f=document.createElement('link');f.r
   var SAMPLE=B.mode!=='real', VT=SAMPLE?'<span class="v">가상 데이터</span>':'';
   // 오늘 읽기에 실패해 지난 결과를 보여 주는 블록 표시
   var OLD=function(x){return x&&x.stale?'<span class="tag warn">'+esc(x.stale_from||'지난')+' 결과, 오늘 읽기 실패</span>':''};
-  document.title=(B.store_name?B.store_name+' ':'')+'아침 점검';
-  $('brand').textContent=SAMPLE?'백화점 마케팅 아침 점검 | 개인 포트폴리오 시연':'백화점 마케팅 아침 점검 | '+(B.store_name||'내 점포');
+  document.title='Morning Brief | '+(B.store_name||'모닝 브리프');
+  $('brand').textContent=SAMPLE?'Morning Brief | 마케팅 운영 시연':'Morning Brief | '+(B.store_name||'내 점포');
   $('how').textContent=SAMPLE
     ?'실제 자료로 도는 칸: 앱 리뷰(Google Play), 날씨 예보, 공휴일, 요일 근거(지하철 승하차 집계). 가상 칸: 매출, 행사, 접점 숫자, 시범, 현장 기록. 내 엑셀을 넣으면 가상 칸이 내 자료로 바뀝니다.'
     :'inputs 폴더의 내 엑셀로 만든 화면입니다. 내부 자료이니 외부에 공유하지 마세요.';
   var repo=B.repo_url?'<br>판단 규칙과 코드: <a href="'+esc(B.repo_url)+'">'+esc(B.repo_url.replace(/^https?:\/\//,''))+'</a>':'';
-  $('foot').innerHTML=(SAMPLE?'공개 데이터와 가상 데이터만 씁니다. 현대백화점 내부 자료가 아닙니다.':'내 파일로 만든 점검입니다. 판단은 규칙 문장대로이며, 최종 결정은 담당자가 합니다.')+repo;
+  $('foot').innerHTML=(SAMPLE?'공개 리뷰와 날씨, 가상 매장 운영 자료로 만든 개인 프로젝트입니다.':'내 파일로 만든 점검입니다. 판단은 규칙 문장대로이며, 최종 결정은 담당자가 합니다.')+repo;
   var al='';
   if(B.error) al+='<div class="alert"><b>실행 실패</b> '+esc(B.error.at)+', 실패 단계 '+esc(B.error.step)+'. 아래는 마지막 성공('+esc(B.error.last_success)+') 결과입니다.</div>';
   var old=(B.files||[]).filter(function(f){return f.old});
