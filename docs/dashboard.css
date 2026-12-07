@@ -3,3 +3,30 @@
 @media(max-width:850px){.shell{display:block}.rail{padding:12px 15px}.rail nav{display:flex;overflow-x:auto;margin:10px 0 0;gap:4px}.rail nav a{padding:7px 9px;white-space:nowrap;font-size:13px}.rail i{display:none}.workspace{grid-template-columns:minmax(0,1fr)}main{padding:15px}#priorities{gap:6px}.inspector{scroll-margin-top:12px}}
 @media(max-width:600px){#priorities{grid-template-columns:1fr}#priorities li{padding:8px 12px;border-top:1px solid var(--line);border-left:3px solid #1e9d8b}#priorities li:nth-child(2){border-left-color:#ca7700}#priorities li:nth-child(3){border-left-color:#1e1e1e}.mast{align-items:start}.mast span{font-size:12px;max-width:48%}.lane{min-height:44px}.event{padding:5px 3px;font-size:12px}.event small{display:none}#weekdays span{font-size:11px}}
 #detail .event-review>label{display:none}#priorities small{display:block;margin-bottom:4px;color:var(--heading);font-weight:700}
+
+/* 월간 달력에서 브리핑 주간과 선택 날짜를 함께 표시한다. */
+.shell {grid-template-columns:clamp(145px,13vw,198px) minmax(0,1fr)}
+.rail {border-right:1px solid var(--line)}
+.workspace {grid-template-columns:minmax(0,2fr) minmax(280px,1fr)}
+.calendar {padding:clamp(12px,1.8vw,30px)}
+.calendar .section-head h2 {font-size:clamp(24px,2.4vw,34px)}
+.month-nav, #choices {display:flex;gap:6px;flex-wrap:wrap}
+.month-nav button, #choices button {font:inherit;cursor:pointer;border:1px solid #a7bcb3;background:white;color:#174f40;border-radius:8px;padding:6px 12px;min-height:44px}
+.month-nav button {min-width:44px}
+#weekdays, #schedule {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+#weekdays {text-align:center;font-size:13px;color:var(--muted);margin-bottom:8px}
+.date-cell {font:inherit;text-align:left;display:flex;flex-flow:column;align-items:flex-start;gap:2px;min-height:clamp(70px,6vw,98px);padding:8px;background:#f7f8f7;border:1px solid #dce4df;color:#25382f;border-radius:8px;cursor:pointer}
+.date-cell strong {font-size:18px}
+.date-cell small {font-size:11px;font-weight:bold}
+.date-cell span {font-size:12px;color:#145744}
+.date-cell.brief-week {background:#e6f2eb}
+.date-cell[aria-current=date] {border-top:3px solid #b76a00}
+.date-cell[aria-pressed=true], #choices button[aria-pressed=true] {background:#145e4a;color:white;border-color:#145e4a}
+.date-cell[aria-pressed=true] span {color:white}
+.date-cell:hover {box-shadow:inset 0 0 0 1px currentColor}
+#choices {margin:12px 0}
+.inspector {border-top:4px solid #146352}
+@media(max-width:850px){.workspace {grid-template-columns:1fr}.rail{border:0}}
+@media(max-width:600px){#weekdays,#schedule{gap:2px}.date-cell{padding:4px 2px;min-height:60px}.date-cell span{font-size:10px}.month-nav{gap:2px}.month-nav button{padding:4px 8px}.calendar .section-head{gap:4px}}
+.date-preview {font-size:11px;line-height:1.35;overflow-wrap:anywhere}
+@media(max-width:1000px){.date-preview{display:none}}

@@ -17,38 +17,86 @@
   if (!get('priorities').children.length) get('priorities').append(elem('li','등록된 확인 항목이 없습니다.'));
   const days=b.calendar?.days || [];
   if (!days.length) {get('calendar-note').textContent='이번 주 달력 자료가 없습니다.';return;}
-  const dates=days.map(day=>day.date);
-  const dateLabel=s=>s.slice(5).replace('-','.');
-  get('range').textContent=dates[0].slice(0,4)+'년  '+dateLabel(dates[0])+' — '+dateLabel(dates.at(-1));
-  const events=(b.promos?.items || []).filter(e=>dates.some(date=>e.start<=date && date<=e.end));
-  get('count').textContent='행사 '+events.length+'개';
-  for(const date of dates){
-    const cell=document.createElement('div');
-    cell.append(elem('span','일월화수목금토'[new Date(date+'T12:00:00').getDay()]+'요일'),elem('strong',String(Number(date.slice(-2)))));
-    if(date===b.date){cell.className='current';cell.setAttribute('aria-label',date+' 브리핑 기준일');}
-    get('weekdays').append(cell);
+  const events = b.promos?.items || [];
+  const initial = b.date || days[0].date;
+  let selected = initial;
+  let month = initial.slice(0, 7);
+  const iso = date => date.toISOString().slice(0, 10);
+  const matching = date => events.filter(event => event.start <= date && date <= event.end);
+  mountEventReview(get('detail'), b, window.reviewHistory, events);
+  const pick = get('detail').querySelector('.pick');
+  for (const day of '월화수목금토일') get('weekdays').append(elem('span', day));
+
+  function showEvent(event) {
+    const value = event ? String(events.indexOf(event)) : '';
+    if (pick.value !== value) {
+      pick.value = value;
+      pick.dispatchEvent(new Event('change'));
+    }
+    get('detail').hidden = !event;
+    get('event-title').textContent = event?.name || (b.promos ? '등록된 행사가 없습니다.' : '행사 자료를 읽지 못했습니다.');
+    for (const button of get('choices').children) {
+      button.setAttribute('aria-pressed', String(button.value === value));
+    }
   }
-  mountEventReview(get('detail'),b,window.reviewHistory);
-  const pick=get('detail').querySelector('.pick'), buttons=[];
-  function select(index, focus) {
-    if(pick.value!==String(index)) {pick.value=String(index);pick.dispatchEvent(new Event('change'));}
-    buttons.forEach((button,i)=>button.setAttribute('aria-pressed',String(i===index)));
-    get('event-title').textContent=events[index].name;
-    if(focus && matchMedia('(max-width: 850px)').matches) get('event-title').focus();
+
+  function draw() {
+    const start = new Date(month + '-01T00:00:00Z');
+    get('week').textContent = start.getUTCFullYear() + '년 ' + (start.getUTCMonth() + 1) + '월';
+    const grid = get('schedule');
+    grid.replaceChildren();
+    for (let i = 0; i < (start.getUTCDay() + 6) % 7; i++) grid.append(elem('span', ''));
+    const cursor = new Date(start);
+    while (cursor.getUTCMonth() === start.getUTCMonth()) {
+      const date = iso(cursor);
+      const items = matching(date);
+      const button = elem('button', '');
+      button.className = 'date-cell';
+      button.setAttribute('aria-pressed', String(date === selected));
+      button.setAttribute('aria-label', date + (b.promos ? ', 등록 행사 ' + items.length + '개' : ', 행사 자료 없음'));
+      if (date === initial) button.setAttribute('aria-current', 'date');
+      if (days.some(day => day.date === date)) button.classList.add('brief-week');
+      button.append(elem('strong', String(cursor.getUTCDate())));
+      if (date === initial) button.append(elem('small', '기준일'));
+      if (items.length) {
+        button.append(elem('span', '행사 ' + items.length));
+        const preview = elem('small', items[0].name);
+        preview.className = 'date-preview';
+        button.append(preview);
+      }
+      button.onclick = () => {
+        selected = date;
+        draw();
+        grid.querySelector('[aria-pressed=true]').focus();
+        if (matchMedia('(max-width:850px)').matches) get('event-title').focus();
+      };
+      grid.append(button);
+      cursor.setUTCDate(cursor.getUTCDate() + 1);
+    }
+    const items = matching(selected);
+    get('day-title').textContent = selected.replaceAll('-', '.') + '  /  행사 상세';
+    get('choices').replaceChildren();
+    for (const event of items) {
+      const button = elem('button', event.name);
+      button.value = String(events.indexOf(event));
+      button.onclick = () => showEvent(event);
+      get('choices').append(button);
+    }
+    showEvent(items[0]);
   }
-  events.forEach((e,i)=>{
-    const lane=elem('div',''), button=elem('button','');
-    lane.className='lane';button.type='button';button.className='event';
-    const covered=dates.map(date=>date>=e.start && date<=e.end);
-    button.style.gridColumn=(covered.indexOf(true)+1)+' / '+(covered.lastIndexOf(true)+2);
-    button.setAttribute('aria-controls','detail');
-    button.setAttribute('aria-label',e.name+' '+e.start+' ~ '+e.end);
-    const label=elem('strong',e.name), interval=elem('small',dateLabel(e.start)+' — '+dateLabel(e.end));
-    button.append(label,interval);button.onclick=()=>select(i,true);
-    lane.append(button);get('schedule').append(lane);buttons.push(button);
-  });
-  get('calendar-note').textContent=!b.promos?'행사 자료를 읽지 못했습니다.':
-    !events.length?'이번 주 진행되는 행사가 없습니다.':
-    b.promos.stale || b.calendar.stale?'최근 자료 조회 실패로 지난 입력을 표시합니다.':'막대는 이번 주에 포함된 행사 기간을 표시합니다.';
-  if(events.length) select(0,false);
+
+  function moveMonth(offset) {
+    const first = new Date(month + '-01T00:00:00Z');
+    first.setUTCMonth(first.getUTCMonth() + offset);
+    selected = iso(first);
+    month = selected.slice(0, 7);
+    draw();
+  }
+  get('prev').onclick = () => moveMonth(-1);
+  get('next').onclick = () => moveMonth(1);
+  get('today').onclick = () => { selected = initial; month = initial.slice(0, 7); draw(); };
+  get('calendar-note').textContent = !b.promos ? '행사 자료를 읽지 못했습니다.' :
+    (b.promos.stale || b.calendar.stale ? '지난 입력 기준입니다. ' : '') +
+    '등록된 행사 기간 기준입니다. 옅은 녹색은 이번 브리핑의 7일입니다.';
+  draw();
 })();

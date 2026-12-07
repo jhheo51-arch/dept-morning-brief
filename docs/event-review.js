@@ -1,5 +1,5 @@
 /* 집객 달력에서 행사별로 현장 확인과 안내 판단을 기록한다. */
-function mountEventReview(calendar, brief, archive) {
+function mountEventReview(calendar, brief, archive, listedEvents) {
   const panel = document.createElement('section');
   panel.className = 'event-review';
   panel.innerHTML = `<h4>행사 안내 전 현장 확인</h4>
@@ -17,7 +17,7 @@ function mountEventReview(calendar, brief, archive) {
   const get = selector => panel.querySelector(selector);
   const pick = get('.pick'), form = get('form'), fields = form.elements;
   const days = brief.calendar.days.map(day => day.date);
-  const events = (brief.promos?.items || []).filter(item => days.some(day => item.start <= day && day <= item.end));
+  const events = listedEvents ?? (brief.promos?.items || []).filter(item => days.some(day => item.start <= day && day <= item.end));
   for (const [i, item] of events.entries()) {
     pick.add(new Option(item.name + ' / ' + item.start + ' ~ ' + item.end, String(i)));
   }
