@@ -1,5 +1,5 @@
 /* 집객 달력에서 행사별로 현장 확인과 안내 판단을 기록한다. */
-function mountEventReview(calendar, brief, archive) {
+function mountEventReview(calendar, brief, archive, listedEvents) {
   const panel = document.createElement('section');
   panel.className = 'event-review';
   panel.innerHTML = `<h4>행사 안내 전 현장 확인</h4>
@@ -17,7 +17,7 @@ function mountEventReview(calendar, brief, archive) {
   const get = selector => panel.querySelector(selector);
   const pick = get('.pick'), form = get('form'), fields = form.elements;
   const days = brief.calendar.days.map(day => day.date);
-  const events = (brief.promos?.items || []).filter(item => days.some(day => item.start <= day && day <= item.end));
+  const events = listedEvents ?? (brief.promos?.items || []).filter(item => days.some(day => item.start <= day && day <= item.end));
   for (const [i, item] of events.entries()) {
     pick.add(new Option(item.name + ' / ' + item.start + ' ~ ' + item.end, String(i)));
   }
@@ -54,10 +54,22 @@ function mountEventReview(calendar, brief, archive) {
     fields.copy.required = rewrite;
   }
   fields.decision.addEventListener('change', copyState);
+  // 화면을 열어 둔 동안 행사별 미완성 입력을 보관한다.
+  const drafts = new Map();
+  let previous = '';
   pick.addEventListener('change', () => {
+    if (previous !== '') {
+      const draft = Object.fromEntries(new FormData(form));
+      if (Object.values(draft).some(Boolean)) drafts.set(previous, draft);
+      else drafts.delete(previous);
+    }
+    previous = pick.value;
     const detail = get('.detail');
     detail.hidden = pick.value === '';
     form.reset();
+    for (const [name, value] of Object.entries(drafts.get(pick.value) || {})) {
+      fields.namedItem(name).value = value;
+    }
     copyState();
     get('.status').textContent = '';
     if (detail.hidden) return;
