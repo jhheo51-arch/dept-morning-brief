@@ -82,7 +82,8 @@
       button.onclick = () => showEvent(event);
       get('choices').append(button);
     }
-    showEvent(items[0]);
+    const current = pick.value === '' ? null : events[Number(pick.value)];
+    showEvent(items.includes(current) ? current : items[0]);
   }
 
   function moveMonth(offset) {

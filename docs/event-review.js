@@ -54,10 +54,22 @@ function mountEventReview(calendar, brief, archive, listedEvents) {
     fields.copy.required = rewrite;
   }
   fields.decision.addEventListener('change', copyState);
+  // 화면을 열어 둔 동안 행사별 미완성 입력을 보관한다.
+  const drafts = new Map();
+  let previous = '';
   pick.addEventListener('change', () => {
+    if (previous !== '') {
+      const draft = Object.fromEntries(new FormData(form));
+      if (Object.values(draft).some(Boolean)) drafts.set(previous, draft);
+      else drafts.delete(previous);
+    }
+    previous = pick.value;
     const detail = get('.detail');
     detail.hidden = pick.value === '';
     form.reset();
+    for (const [name, value] of Object.entries(drafts.get(pick.value) || {})) {
+      fields.namedItem(name).value = value;
+    }
     copyState();
     get('.status').textContent = '';
     if (detail.hidden) return;
