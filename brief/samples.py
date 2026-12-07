@@ -18,6 +18,14 @@ PROMOS = [  # 이름, 오늘 기준 시작, 끝, 장소, 매출 구분, 알릴 �
     ("문화센터 원데이 클래스 주간(가상)", 2, 8, "문화센터", "", "", "협의 중", "문화센터", 1.0),
     ("사은 행사(가상)", 5, 11, "고객센터 옆", "", "앱 푸시, 문자", "요청 전", "영업기획", 1.0),
 ]
+# 행사별 시연용 이용 조건과 관련 리뷰를 찾을 단어
+EVENT_TERMS = {
+    "겨울 아우터 기획전(가상)": ("행사 대상 상품인지 매장 가격표에서 확인", "가격표"),
+    "식품관 저녁 타임 혜택(가상)": ("저녁 행사 상품 결제 전에 앱 쿠폰 제시", "쿠폰"),
+    "리빙 브랜드 팝업(가상)": ("현장 웨이팅 접수 후 입장 순서 확인", "웨이팅"),
+    "문화센터 원데이 클래스 주간(가상)": ("수강 신청 완료와 당일 잔여 좌석 확인", "수강, 좌석"),
+    "사은 행사(가상)": ("앱카드로 회원 확인 후 행사 대상 영수증 제시", "앱카드, 영수증"),
+}
 # 행사 기간 구분 매출 목표 = 기간 날마다 (구분 기준 매출 x 요일 배수 x 1.05)의 합 x 이 배수(가상)
 TARGETS = {"겨울 아우터 기획전(가상)": 1.25, "식품관 저녁 타임 혜택(가상)": 1.0, "리빙 브랜드 팝업(가상)": 0.95,
            "가을 디저트 페어(가상)": 1.0}
@@ -74,9 +82,9 @@ def make(folder, today, days=60):
         days = [today + dt.timedelta(days=k) for k in range(s, e + 1)]
         return int(round(sum(PARTS[part] * DOW_MULT[d.weekday()] * 1.05 for d in days) * TARGETS[n], -6))
     _write(folder / "promotions.csv",
-           ["행사명", "시작일", "종료일", "장소", "매출 구분", "목표", "알릴 길", "VMD 상태", "담당", "메모"],
+           ["행사명", "시작일", "종료일", "장소", "매출 구분", "목표", "알릴 길", "VMD 상태", "담당", "메모", "혜택 이용 조건", "리뷰 연결어"],
            [[n, (today + dt.timedelta(days=s)).isoformat(), (today + dt.timedelta(days=e)).isoformat(),
-             p, part, target(n, s, e, part), ch, v, o, "가상 행사"] for n, s, e, p, part, ch, v, o, _ in PROMOS])
+             p, part, target(n, s, e, part), ch, v, o, "가상 행사", *EVENT_TERMS.get(n, ("", ""))] for n, s, e, p, part, ch, v, o, _ in PROMOS])
 
     touch = []
     for i in range(days, 0, -1):

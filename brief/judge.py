@@ -201,7 +201,9 @@ def rule_promos(rows, today):
             warns.append("내일 종료, 마감 안내 확인")
         items.append({"name": name, "start": s.isoformat(), "end": e.isoformat(), "phase": phase,
                       "place": r.get("장소") or "", "channel": ch, "vmd": vmd, "owner": r.get("담당") or "",
-                      "memo": r.get("메모") or "", "warns": warns})
+                      "memo": r.get("메모") or "", "warns": warns,
+                      "benefit_terms": str(r.get("혜택 이용 조건") or "").strip(),
+                      "review_terms": [w.strip() for w in str(r.get("리뷰 연결어") or "").split(",") if w.strip()]})
     items.sort(key=lambda x: (not x["warns"], x["start"]))
     warned = [i for i in items if i["warns"]]
     return {

@@ -137,6 +137,7 @@ footer a, details a{color:var(--green-d)}
   .wrap{padding:16px 16px 48px} .grid2{grid-template-columns:1fr} .meta{text-align:left}
   .kpis{grid-template-columns:repeat(3,1fr)} .kpi .n{font-size:22px} .headline ol{font-size:15.5px}
 }
+.event-review{margin-top:1rem;padding:1rem;border:1px solid currentColor;border-radius:.6rem;overflow-wrap:anywhere}.event-review label{display:block;margin:.75rem 0;font-weight:600}.event-review textarea,.event-review select{display:block;width:100%;max-width:42rem;padding:.55rem;margin-top:.25rem;font:inherit;color:inherit;background:var(--card,Canvas);border:1px solid currentColor;border-radius:.3rem}.event-review li{margin:.4rem 0;white-space:pre-line}.event-review button{padding:.5rem .9rem}.event-review [hidden]{display:none}
 </style>
 </head>
 <body>
@@ -188,6 +189,8 @@ footer a, details a{color:var(--green-d)}
   <footer id="foot"></footer>
 </div>
 <script src="data.js"></script>
+<script src="review-history.js"></script>
+<script src="event-review.js"></script>
 <script>
 // 인터넷을 쓰지 않는 설정이면 외부 글꼴을 부르지 않고 PC 글꼴(맑은 고딕)을 쓴다
 if(window.BRIEF&&!window.BRIEF.offline){var f=document.createElement('link');f.rel='stylesheet';f.href='https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css';document.head.appendChild(f);}
@@ -424,6 +427,7 @@ if(window.BRIEF&&!window.BRIEF.offline){var f=document.createElement('link');f.r
     h+=src(c.rule+', '+c.rain_rule, c.source);
   }
   $('c42').innerHTML=h;
+  if(c) mountEventReview($('c42'),B,window.reviewHistory);
   if($('calmore')) $('calmore').onclick=function(){
     var rs=document.querySelectorAll('#c42 tr.fold'), open=rs.length&&rs[0].hidden;
     rs.forEach(function(r){r.hidden=!open}); this.textContent=open?'평일 접기':'같은 평일 '+rs.length+'일 더 보기';
