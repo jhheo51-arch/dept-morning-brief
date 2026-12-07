@@ -68,7 +68,7 @@ def run(now=None, root=ROOT, review_fetch=None, weather_fetch=None, summarizer=N
     (data / "history").mkdir(parents=True, exist_ok=True)
     docs.mkdir(parents=True, exist_ok=True)
     if not C.SAMPLE:  # 내 데이터 화면은 output/site 에 따로 둔다. 화면 파일은 매번 새로 복사
-        for asset in ("index.html", "event-review.js", "review-history.js"):
+        for asset in ("index.html", "brief.html", "dashboard.js", "dashboard.css", "event-review.js", "review-history.js"):
             shutil.copyfile(C.BUNDLE / "docs" / asset, docs / asset)
     if C.SAMPLE:
         samples.make(in_dir, today)
