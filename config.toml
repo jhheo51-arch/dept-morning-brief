@@ -14,9 +14,9 @@ store_name = "여의도 플래그십(가상)"
 # 알림 웹훅 주소를 담은 환경변수 이름(Slack, Teams 수신 웹훅). 비어 있으면 보내지 않습니다.
 webhook_env = "BRIEF_WEBHOOK_URL"
 # 알림 끝에 붙일 대시보드 주소. real 모드는 사내에서 여는 output/site 주소를 config.local.toml 에 적습니다.
-dashboard_url = "https://jhheo51-arch.github.io/dept-morning-brief/"
+dashboard_url = "https://jhheo51-arch.github.io/morning-brief/"
 # 화면 맨 아래 저장소 링크. 비우면 표시하지 않습니다.
-repo_url = "https://github.com/jhheo51-arch/dept-morning-brief"
+repo_url = "https://github.com/jhheo51-arch/morning-brief"
 
 [reviews]
 # Google Play 앱 ID. 비우면 리뷰 블록을 건너뜁니다.

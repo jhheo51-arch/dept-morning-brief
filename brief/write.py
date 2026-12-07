@@ -196,7 +196,7 @@ def brief_markdown(b):
         lines += [f"아직 없는 파일: {', '.join(b['missing'])}(넣으면 그 블록이 나옵니다)", ""]
     if b.get("empty"):
         lines += [f"내용이 빈 파일: {', '.join(b['empty'])}(머리글 아래에 자료를 붙여 넣으면 나옵니다)", ""]
-    lines += ["공개 데이터와 가상 데이터만 씁니다. 현대백화점 내부 자료가 아닙니다." if b.get("mode", "sample") == "sample"
+    lines += ["공개 리뷰와 날씨, 가상 매장 운영 자료로 만든 개인 프로젝트입니다." if b.get("mode", "sample") == "sample"
               else "내 업무 파일로 만든 점검입니다. 외부에 공유하지 마세요.", ""]
     return "\n".join(lines)
 
